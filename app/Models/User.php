@@ -69,8 +69,20 @@ class User extends Authenticatable
 }
 
     public function courses()
-{
-    return $this->belongsToMany(Course::class);
-}
+    {
+        return $this->belongsToMany(Course::class)
+                    ->withPivot('expires_at')
+                    ->withTimestamps();
+    }
+
+    // Opsional: Relasi khusus untuk mengambil kelas yang masih aktif saja
+    public function activeCourses()
+    {
+        return $this->belongsToMany(Course::class)
+                    ->withPivot('expires_at')
+                    ->wherePivot('expires_at', '>', now())
+                    ->orWherePivotNull('expires_at') // Untuk kelas yang tidak ada batas waktu (lifetime)
+                    ->withTimestamps();
+    }
 
 }

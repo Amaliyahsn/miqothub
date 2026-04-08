@@ -37,9 +37,9 @@ export default function Sidebar({ isOpen, setIsOpen }) {
         },
         { 
             name: 'Kelas & Materi', 
-            href: '#', // Ganti dengan route kelas jika sudah dibuat
+            href: route('admin.courses.index'), // Ganti dengan route kelas jika sudah dibuat
             icon: FiBookOpen, 
-            active: false 
+            active: route().current('admin.courses.*') 
         },
         { 
             name: 'Pengaturan', 

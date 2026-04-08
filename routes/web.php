@@ -4,6 +4,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\AdminManagerController;
 use App\Http\Controllers\Admin\MemberManagerController;
+use App\Http\Controllers\Admin\CourseController;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -23,10 +24,12 @@ Route::get('/', function () {
 // 2. MEMBER / PETUGAS ROUTES 
 // ==========================================
 // Hanya bisa diakses jika sudah login
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth'])->prefix('member')->name('member.')->group(function () {
     
     // Dashboard Member (Akan kita ubah untuk ngecek profil)
     Route::get('/dashboard', [\App\Http\Controllers\Member\DashboardController::class, 'index'])->name('dashboard');
+
+   
 
     // Halaman Melengkapi Profil
     Route::get('/complete-profile', [\App\Http\Controllers\Member\ProfileController::class, 'edit'])->name('member.profile.complete');
@@ -34,6 +37,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Katalog Kelas (Hanya bisa diakses jika profil lengkap)
     Route::get('/courses', [\App\Http\Controllers\Member\CourseController::class, 'index'])->name('member.courses.index');
+
+     // Route Lengkapi Profil (Asumsi menggunakan ProfileController atau DashboardController)
+    Route::get('/complete-profile', [App\Http\Controllers\Member\ProfileController::class, 'complete'])->name('profile.complete');
+    
+    // Route Katalog & Checkout
+    Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
+    Route::get('/courses/{course}/checkout', [CourseController::class, 'checkout'])->name('courses.checkout');
+    Route::post('/courses/{course}/checkout', [CourseController::class, 'processCheckout'])->name('courses.process_checkout');
 
 
     // Manajemen Profil User (Bawaan Breeze)
@@ -70,6 +81,9 @@ Route::middleware(['auth', 'verified', EnsureUserIsAdmin::class])
         Route::post('/members', [MemberManagerController::class, 'store'])->name('members.store');
         Route::put('/members/{user}', [MemberManagerController::class, 'update'])->name('members.update');
         Route::delete('/members/{user}', [MemberManagerController::class, 'destroy'])->name('members.destroy');
+
+        Route::resource('courses', CourseController::class)->except(['create', 'show', 'edit']);
+        
         
 });
 

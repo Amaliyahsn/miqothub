@@ -22,7 +22,7 @@ export default function Sidebar({ isOpen, setIsOpen }) {
         },
         { 
             name: 'Katalog Kelas', 
-            href: '#', // Nanti kita ganti ke route('member.courses.index')
+            href: route('member.courses.index'), // Nanti kita ganti ke route('member.courses.index')
             icon: FiShoppingBag, 
             active: false 
         },
